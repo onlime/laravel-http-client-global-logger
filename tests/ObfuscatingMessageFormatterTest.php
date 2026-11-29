@@ -104,6 +104,10 @@ it('keeps only the algorithm identifier of password hashes', function (string $b
         '{"password":"$2y$12$R9h\/cIPz0gi.URNNX3kh2OPST9\/PgBkqquzi.Ss7KIUgO2t0jWMUW","hash":"$argon2id$v=19$m=65536,t=4,p=1$c2FsdHNhbHQ$aGFzaGhhc2g","crypt":"$6$rounds=5000$saltsalt$c2FsdHNhbHRzYWx0","price":"$5$ only"}',
         '{"password":"$2y$[redacted]","hash":"$argon2id$[redacted]","crypt":"$6$[redacted]","price":"$5$ only"}',
     ],
+    'scrypt, PBKDF2 and MD5-crypt of Apache' => [
+        '{"scrypt":"$scrypt$ln=16,r=8,p=1$aM15713r3Xsvxbi31lqr1Q$nFNh2CVHVjNldFVKDHDlm4CbdRSCdEBsjjJxD+iCs5E","pbkdf2":"$pbkdf2$131000$r5WythYixPgfA2AMoXSOcQ$c2FsdHNhbHRzYWx0c2FsdA","sha256":"$pbkdf2-sha256$29000$N2YMIWQsBWBMae09x1jrPQ$1t8iyB2A.WF\/Z5JZv.lfCIhXXN33N23OSgQYThBYRfk","sha512":"$pbkdf2-sha512$25000$LyWE0HrP2RsjZCxlDGFMKQ$c2FsdHNhbHRzYWx0c2FsdA","apache":"$apr1$saltsalt$qjXMvbEw8oaL.CzflDugX\/"}',
+        '{"scrypt":"$scrypt$[redacted]","pbkdf2":"$pbkdf2$[redacted]","sha256":"$pbkdf2-sha256$[redacted]","sha512":"$pbkdf2-sha512$[redacted]","apache":"$apr1$[redacted]"}',
+    ],
     'form' => [
         'hash=$P$B12345678901234567890123456789&name=Alice&password=%242y%2412%24R9hcIPz0gi',
         'hash=$P$[redacted]&name=Alice&password=[redacted]',
@@ -114,8 +118,8 @@ it('keeps only the algorithm identifier of password hashes', function (string $b
     ],
     // Only the identifier of a known algorithm is kept, as the rest could be part of a password
     'unknown identifier' => [
-        '{"password":"$Summer-2024$Abcdefghijklmnop1","name":"$MyName$0123456789abcdefgh"}&password=$MyPass$0123456789abcdefgh',
-        '{"password":"[redacted]","name":"$MyName$0123456789abcdefgh"}&password=[redacted]',
+        '{"password":"$Summer-2024$Abcdefghijklmnop1","name":"$MyName$0123456789abcdefgh","nick":"$pbkdf2-MyPass$0123456789abcdefgh"}&password=$MyPass$0123456789abcdefgh',
+        '{"password":"[redacted]","name":"$MyName$0123456789abcdefgh","nick":"$pbkdf2-MyPass$0123456789abcdefgh"}&password=[redacted]',
     ],
     // Only the characters of a hash are redacted
     'text' => [

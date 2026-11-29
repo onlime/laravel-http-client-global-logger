@@ -31,13 +31,14 @@ class ObfuscatingMessageFormatter implements MessageFormatterInterface
 
     /**
      * A password hash in the modular crypt format, $<identifier>$…, of a known algorithm: $2y$ (bcrypt, also $2$, $2a$,
-     * $2b$, $2x$), $argon2id$ (also $argon2i$, $argon2d$), $y$ and $gy$ (yescrypt), $7$ (scrypt), or legacy ones like
-     * $1$ (MD5-crypt), $5$ and $6$ (SHA-256/512-crypt), $P$ and $H$ (phpass), $sha1$ or $md5$. It is followed by at
-     * least 16 characters of a hash, also a JSON-escaped slash (\/), unlike short or spaced values like $5$ or $x$ + $y$.
-     * Its identifier is the first group, the only part kept, e.g. $2y$[redacted]. Only known ones are kept, as any other
-     * part of a value like $Summer-2024$… could be part of a password.
+     * $2b$, $2x$), $argon2id$ (also $argon2i$, $argon2d$), $y$ and $gy$ (yescrypt), $7$ and $scrypt$, $pbkdf2$ (also with
+     * the digest, e.g. $pbkdf2-sha256$), or legacy ones like $1$ and $apr1$ (MD5-crypt), $5$ and $6$ (SHA-256/512-crypt),
+     * $P$ and $H$ (phpass), $sha1$ or $md5$. It is followed by at least 16 characters of a hash, also a JSON-escaped
+     * slash (\/), unlike short or spaced values like $5$ or $x$ + $y$. Its identifier is the first group, the only part
+     * kept, e.g. $2y$[redacted]. Only known ones are kept, as any other part of a value like $Summer-2024$… could be
+     * part of a password.
      */
-    private const string HASH = '(\$(?:2[abxy]?|argon2id|argon2i|argon2d|y|gy|7|1|5|6|P|H|sha1|md5)\$)[\w.\/\\\\+=,$-]{16,}';
+    private const string HASH = '(\$(?:2[abxy]?|argon2(?:id?|d)|g?y|scrypt|pbkdf2(?:-sha\d{1,3})?|[1567PH]|apr1|sha1|md5)\$)[\w.\/\\\\+=,$-]{16,}';
 
     private string $replacement;
 

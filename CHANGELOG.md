@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## [v1.6.x (Unreleased)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.0...main)
+## [v1.6.x (Unreleased)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.1...main)
+
+## [v1.6.1 (2026-11-29)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.0...v1.6.1)
+
+- [Security] Password hashes of more algorithms are obfuscated anywhere, except for their algorithm identifier: scrypt (`$scrypt$`), PBKDF2 (`$pbkdf2$`, e.g. `$pbkdf2-sha256$`) and Apache's MD5-crypt (`$apr1$`), like in [onlime/laravel-sql-reporter](https://github.com/onlime/laravel-sql-reporter) v1.7.0.
 
 ## [v1.6.0 (2026-11-17)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.5.0...v1.6.0)
 
