@@ -1,6 +1,8 @@
 # CHANGELOG
 
-## [v1.6.x (Unreleased)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.1...main)
+## [v1.7.x (Unreleased)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.7.0...main)
+
+## [v1.7.0 (2026-12-03)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.1...v1.7.0)
 
 - Feature | A request can set its own trim limit for its response body with a `X-Global-Logger-Trim-Limit` request header, e.g. `300`, which ignores the `Content-Type` whitelisting, like `X-Global-Logger-Trim-Always`. It replaces `HTTP_CLIENT_GLOBAL_LOGGER_TRIM_RESPONSE_BODY_LIMIT` for this request, and falls back to it if the value isn't a non-negative integer. Like `X-Global-Logger-Trim-Always`, it only applies with `HTTP_CLIENT_GLOBAL_LOGGER_TRIM_RESPONSE_BODY_ENABLED=true`.
 
