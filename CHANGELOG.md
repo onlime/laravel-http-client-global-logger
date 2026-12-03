@@ -2,6 +2,8 @@
 
 ## [v1.6.x (Unreleased)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.1...main)
 
+- Feature | A request can set its own trim limit for its response body with a `X-Global-Logger-Trim-Limit` request header, e.g. `300`, which ignores the `Content-Type` whitelisting, like `X-Global-Logger-Trim-Always`. It replaces `HTTP_CLIENT_GLOBAL_LOGGER_TRIM_RESPONSE_BODY_LIMIT` for this request, and falls back to it if the value isn't a non-negative integer. Like `X-Global-Logger-Trim-Always`, it only applies with `HTTP_CLIENT_GLOBAL_LOGGER_TRIM_RESPONSE_BODY_ENABLED=true`.
+
 ## [v1.6.1 (2026-11-29)](https://github.com/onlime/laravel-http-client-global-logger/compare/v1.6.0...v1.6.1)
 
 - [Security] Password hashes of more algorithms are obfuscated anywhere, except for their algorithm identifier: scrypt (`$scrypt$`), PBKDF2 (`$pbkdf2$`, e.g. `$pbkdf2-sha256$`) and Apache's MD5-crypt (`$apr1$`), like in [onlime/laravel-sql-reporter](https://github.com/onlime/laravel-sql-reporter) v1.7.0.

@@ -137,6 +137,11 @@ return [
     |
     | The content type whitelisting can be ignored by setting the following header in the
     | request: X-Global-Logger-Trim-Always (set it to any value, e.g. 'true').
+    |
+    | A request may also set its own limit with the header X-Global-Logger-Trim-Limit
+    | (e.g. '300'), which ignores the content type whitelisting too. A value that isn't
+    | a non-negative integer falls back to trim_response_body.limit. Both headers only
+    | apply if trim_response_body.enabled is true.
     */
     'trim_response_body' => [
         'enabled' => (bool) env('HTTP_CLIENT_GLOBAL_LOGGER_TRIM_RESPONSE_BODY_ENABLED', false),

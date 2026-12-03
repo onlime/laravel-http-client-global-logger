@@ -198,6 +198,35 @@ it('always trims the response body when special header is set on request', funct
         ->get('https://example.com');
 })->with([true, false]);
 
+it('trims the response body to the limit of a special header on the request', function (bool $enabled, int $configLimit, string $headerLimit, string $expectedBody) {
+    config(['http-client-global-logger.trim_response_body' => [
+        'enabled' => $enabled,
+        'limit' => $configLimit,
+        'content_type_whitelist' => ['application/json'],
+    ]]);
+
+    $messages = captureLog();
+
+    Http::fake([
+        '*' => Http::response('verylongbody', 200, [
+            'Content-Type' => 'application/json',
+        ]),
+    ])->withHeader('X-Global-Logger-Trim-Limit', $headerLimit)
+        ->get('https://example.com');
+
+    expect($messages)->toHaveCount(2)
+        ->and($messages[1])->toEndWith("\r\n{$expectedBody}\r\n");
+})->with([
+    'whitelisted content type' => [true, 10, '4', 'very...'],
+    'above the configured limit' => [true, 4, '20', 'verylongbody'],
+    'zero' => [true, 10, '0', '...'],
+    'invalid, the configured limit' => [true, 4, 'short', 'very...'],
+    'negative, the configured limit' => [true, 4, '-1', 'very...'],
+    'decimal, the configured limit' => [true, 4, '10.5', 'very...'],
+    'digits and letters, the configured limit' => [true, 4, '10abc', 'very...'],
+    'trimming disabled' => [false, 4, '4', 'verylongbody'],
+]);
+
 it('obfuscates request header and body', function (string $body, string $expected) {
     $logger = setupLogger();
 

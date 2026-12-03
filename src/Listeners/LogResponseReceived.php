@@ -12,6 +12,7 @@ use Onlime\LaravelHttpClientGlobalLogger\EventHelper;
 use Onlime\LaravelHttpClientGlobalLogger\HttpClientLogger;
 use Onlime\LaravelHttpClientGlobalLogger\Support\ObfuscatingMessageFormatter;
 use Onlime\LaravelHttpClientGlobalLogger\Support\UrlFilter;
+use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Saloon\Laravel\Events\SentSaloonRequest;
 
@@ -34,10 +35,7 @@ class LogResponseReceived
             // Trim the body first, so that the obfuscation only processes the trimmed body
             $message = $formatter->format(
                 $psrRequest,
-                $this->trimBody(
-                    EventHelper::getPsrResponse($event),
-                    $psrRequest->hasHeader('X-Global-Logger-Trim-Always')
-                )
+                $this->trimBody(EventHelper::getPsrResponse($event), $psrRequest)
             );
 
             Log::channel(config('http-client-global-logger.channel'))
@@ -46,14 +44,19 @@ class LogResponseReceived
     }
 
     /**
-     * Trim the response body when it's too long.
+     * Trim the response body when it's too long. The request may enforce trimming regardless of the content type
+     * whitelist, with the X-Global-Logger-Trim-Always header, or with the X-Global-Logger-Trim-Limit header, which
+     * also replaces the configured limit.
      */
-    private function trimBody(ResponseInterface $psrResponse, bool $trimAlways = false): ResponseInterface
+    private function trimBody(ResponseInterface $psrResponse, RequestInterface $psrRequest): ResponseInterface
     {
         // Check if trimming is enabled
         if (! config('http-client-global-logger.trim_response_body.enabled')) {
             return $psrResponse;
         }
+
+        $trimAlways = $psrRequest->hasHeader('X-Global-Logger-Trim-Always')
+            || $psrRequest->hasHeader('X-Global-Logger-Trim-Limit');
 
         if (! $trimAlways) {
             // E.g.: application/json; charset=utf-8 => application/json
@@ -74,7 +77,7 @@ class LogResponseReceived
             }
         }
 
-        $limit = config('http-client-global-logger.trim_response_body.limit');
+        $limit = $this->requestTrimLimit($psrRequest) ?? config('http-client-global-logger.trim_response_body.limit');
 
         // Check if the body size exceeds the limit
         return ($psrResponse->getBody()->getSize() <= $limit)
@@ -82,5 +85,16 @@ class LogResponseReceived
             : $psrResponse->withBody(Utils::streamFor(
                 Str::limit((string) $psrResponse->getBody(), $limit)
             ));
+    }
+
+    /**
+     * The limit of the X-Global-Logger-Trim-Limit request header, or null if it is missing,
+     * or isn't a non-negative integer.
+     */
+    private function requestTrimLimit(RequestInterface $psrRequest): ?int
+    {
+        $limit = $psrRequest->getHeaderLine('X-Global-Logger-Trim-Limit');
+
+        return ctype_digit($limit) ? (int) $limit : null;
     }
 }
